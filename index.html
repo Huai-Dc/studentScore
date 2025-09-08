@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生积分管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-graduation-cap"></i> 学生积分管理系统</h1>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="showAddStudentModal()">
+                    <i class="fas fa-plus"></i> 添加学生
+                </button>
+                <button class="btn btn-secondary" onclick="showImportModal()">
+                    <i class="fas fa-file-import"></i> 导入数据
+                </button>
+                <button class="btn btn-success" onclick="exportData()">
+                    <i class="fas fa-download"></i> 导出数据
+                </button>
+            </div>
+        </header>
+
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalStudents">0</h3>
+                    <p>总学生数</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalPoints">0</h3>
+                    <p>总积分</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="averagePoints">0</h3>
+                    <p>平均积分</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="搜索学生姓名或学号..." onkeyup="filterStudents()">
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="students-table">
+                <thead>
+                    <tr>
+                        <th class="sortable" data-sort="id" onclick="sortStudents('id')">
+                            学号
+                            <span class="sort-indicator">
+                                <i class="fas fa-sort sort-icon"></i>
+                            </span>
+                        </th>
+                        <th>姓名</th>
+                        <th class="sortable" data-sort="points" onclick="sortStudents('points')">
+                            积分
+                            <span class="sort-indicator">
+                                <i class="fas fa-sort sort-icon"></i>
+                            </span>
+                        </th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="studentsTableBody">
+                    <!-- 学生数据将在这里动态生成 -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 添加/编辑学生模态框 -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加学生</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <div class="form-group">
+                        <label for="studentId">学号</label>
+                        <input type="text" id="studentId" name="studentId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentName">姓名</label>
+                        <input type="text" id="studentName" name="studentName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentPoints">积分</label>
+                        <input type="number" id="studentPoints" name="studentPoints" value="0">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">取消</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 积分调整模态框 -->
+    <div id="pointsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>调整积分</h2>
+                <span class="close" onclick="closePointsModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="student-info">
+                    <p><strong>学号:</strong> <span id="pointsStudentId"></span></p>
+                    <p><strong>姓名:</strong> <span id="pointsStudentName"></span></p>
+                    <p><strong>当前积分:</strong> <span id="currentPoints"></span></p>
+                </div>
+                <div class="points-actions">
+                    <button class="btn btn-danger" onclick="adjustPoints(-1)">
+                        <i class="fas fa-minus"></i> -1
+                    </button>
+                    <button class="btn btn-warning" onclick="adjustPoints(-5)">
+                        <i class="fas fa-minus"></i> -5
+                    </button>
+                    <button class="btn btn-warning" onclick="adjustPoints(-10)">
+                        <i class="fas fa-minus"></i> -10
+                    </button>
+                    <button class="btn btn-success" onclick="adjustPoints(1)">
+                        <i class="fas fa-plus"></i> +1
+                    </button>
+                    <button class="btn btn-success" onclick="adjustPoints(5)">
+                        <i class="fas fa-plus"></i> +5
+                    </button>
+                    <button class="btn btn-success" onclick="adjustPoints(10)">
+                        <i class="fas fa-plus"></i> +10
+                    </button>
+                </div>
+                <div class="custom-points">
+                    <input type="number" id="customPoints" placeholder="自定义积分">
+                    <button class="btn btn-primary" onclick="adjustCustomPoints()">应用</button>
+                </div>
+                <div class="clear-points-section">
+                    <button class="btn btn-warning clear-points-btn" onclick="clearStudentPoints()">
+                        <i class="fas fa-eraser"></i> 积分清零
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入数据模态框 -->
+    <div id="importModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>导入学生数据</h2>
+                <span class="close" onclick="closeImportModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="import-instructions">
+                    <h3>导入说明：</h3>
+                    <p>请上传CSV或Excel文件，格式要求：</p>
+                    <ul>
+                        <li>第一列：学号</li>
+                        <li>第二列：姓名</li>
+                        <li>第三列：积分（可选，默认为0）</li>
+                    </ul>
+                    <p>示例：</p>
+                    <pre>2023001,张三,100
+2023002,李四,85
+2023003,王五,0</pre>
+                </div>
+                <div class="file-upload">
+                    <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" onchange="handleFileImport()">
+                    <label for="fileInput" class="file-upload-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        选择文件
+                    </label>
+                </div>
+                <div id="importPreview" class="import-preview"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
